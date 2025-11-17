@@ -1,0 +1,55 @@
+version: '3.8'
+services:
+  kafka:
+    build:
+      context: .
+      dockerfile: dockerfiles/confluentinc.dockerfile
+      args:
+        KAFKA_CLUSTER_ID: ${KAFKA_CLUSTER_ID}  # Lấy từ .env
+    image: quyendocker/confluentinc_cp-kafka7.8.0:latest
+    hostname: kafka
+    container_name: kafka
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_CLUSTER_ID: ${KAFKA_CLUSTER_ID}
+      #NOT USE SECURITY SASL
+      #      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      #      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      #      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      #      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+
+      KAFKA_AUTHORIZER_CLASS_NAME: org.apache.kafka.metadata.authorizer.StandardAuthorizer
+      KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: "true"
+
+      #USE SECURITY SASL
+      KAFKA_SUPER_USERS: "User:quyen"
+      KAFKA_LISTENERS: SASL_PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: SASL_PLAINTEXT:SASL_PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: SASL_PLAINTEXT://kafka:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: SASL_PLAINTEXT
+      KAFKA_SASL_ENABLED_MECHANISMS: PLAIN
+      KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: PLAIN
+      KAFKA_OPTS: '-Djava.security.auth.login.config=/etc/kafka/jaas.conf'
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
+      - ./config/jaas.conf:/etc/kafka/jaas.conf
+      - ./config/client.properties:/client.properties
+    networks:
+      - app
+
+volumes:
+  kafka_data:
+
+networks:
+  app:
+    name: ${NETWORK_APP}
+    driver: ${NETWORKS_DRIVER}

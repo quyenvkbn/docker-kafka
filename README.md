@@ -1,4 +1,4 @@
-# TEST kafka auth
+# kafka auth
 
 ## build and run dev
 
@@ -16,6 +16,3 @@ kafka-topics --bootstrap-server kafka:9092 --command-config /client.properties -
 
 account: quyen
 password: quyen@012
-
-
-# docker-kafka
