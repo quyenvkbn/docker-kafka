@@ -1,0 +1,39 @@
+
+public function ttt() {
+        echo 123;
+        $conf = new \RdKafka\Conf();
+        $conf->set('bootstrap.servers', 'kafka:9092'); // hoặc IP Docker host
+        $conf->set('security.protocol', 'SASL_PLAINTEXT');
+        $conf->set('sasl.mechanisms', 'PLAIN');
+        $conf->set('sasl.username', 'quyen');
+        $conf->set('sasl.password', 'quyen@012');
+
+        $producer = new \RdKafka\Producer($conf);
+
+        $topic = $producer->newTopic("user_state_new");
+        $topic->produce(RD_KAFKA_PARTITION_UA, 0, "Hello Kafka KRaft from Laravel!");
+        $producer->flush(10000);
+
+    }
+
+    public function getTopics() {
+        $conf = new \RdKafka\Conf();
+        $conf->set('bootstrap.servers', 'kafka:9092');
+        $conf->set('security.protocol', 'SASL_PLAINTEXT');
+        $conf->set('sasl.mechanisms', 'PLAIN');
+        $conf->set('sasl.username', 'quyen');
+        $conf->set('sasl.password', 'quyen@012');
+        $conf->set('group.id', 'metadata-reader');
+
+// Tạo consumer để lấy metadata (producer cũng được, nhưng consumer hợp lý hơn)
+        $consumer = new \RdKafka\KafkaConsumer($conf);
+
+        $metadata = $consumer->getMetadata(true, null, 60e3); // 60s timeout
+
+        $topics = $metadata->getTopics();
+
+        echo "List topics:\n";
+        foreach ($topics as $topic) {
+            echo "- " . $topic->getTopic() . "\n";
+        }
+    }
