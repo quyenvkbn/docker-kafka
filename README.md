@@ -8,6 +8,10 @@ docker-compose up -d --force-recreate --build --no-deps --remove-orphans ${servi
 
 docker image push ${image}
 
+## add user
+
+kafka-configs --bootstrap-server kafka:29092 --alter --add-config 'SCRAM-SHA-512=[password=quyen@012]' --entity-type users --entity-name quyen
+
 ## run command example in docker by client
 
 kafka-topics --bootstrap-server kafka:9092 --command-config /client.properties --list

@@ -12,3 +12,7 @@ CMD bash -c '\
   /usr/bin/kafka-storage format -t $CLUSTER_ID -c /etc/kafka/kraft/server.properties; \
 exec /etc/confluent/docker/run'
 
+#  echo "NOTE: You must pre-create SCRAM credentials when formatting a new KRaft cluster, or add them using the kafka-storage tool"; \
+#  echo "Bootstrapping SCRAM user quyen..."; \
+#    kafka-configs --bootstrap-server kafka:29092 --alter \
+#        --add-config "SCRAM-SHA-512=[password=quyen@012]" --entity-type users --entity-name quyen; \
