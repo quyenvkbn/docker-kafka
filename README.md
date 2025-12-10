@@ -14,7 +14,7 @@ kafka-configs --bootstrap-server kafka:29092 --alter --add-config 'SCRAM-SHA-512
 
 ## run command example in docker by client
 
-kafka-topics --bootstrap-server kafka:9092 --command-config /client.properties --list
+kafka-topics --bootstrap-server kafka:9093 --command-config /client.properties --list
 
 ## file config user in folder config (user default in file)
 

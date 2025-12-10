@@ -1,0 +1,26 @@
+mkdir kafka-certs
+cd kafka-certs
+openssl genrsa -out ca.key 2048
+openssl req -x509 -new -nodes -key ca.key -sha256 -days 3650 -out ca.crt \
+    -subj "//CN=Kafka-Local-CA"
+openssl genrsa -out kafka.key 2048
+openssl req -new -key kafka.key -out kafka.csr -subj "//CN=kafka"
+openssl x509 -req -in kafka.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
+    -out kafka.crt -days 365 -sha256
+
+openssl genrsa -out client.key 2048
+openssl req -new -key client.key -out client.csr -subj "//CN=php-client"
+openssl pkcs12 -export   -in kafka.crt   -inkey kafka.key   -certfile ca.crt   -name kafka   -out kafka.keystore.p12   -passout pass:123456
+openssl pkcs12 -export   -in client.crt   -inkey client.key   -certfile ca.crt   -name kafka   -out client.keystore.p12   -passout pass:123456
+
+https://adoptium.net/temurin/releases/
+
+
+keytool -importcert -alias CARoot -file ca.crt -keystore kafka.truststore.p12 -storepass 123456 -storetype PKCS12 -noprompt
+
+keytool -importcert -alias CARoot -file ca.crt -keystore ca.truststore.p12 -storepass 123456 -storetype PKCS12 -noprompt
+
+
+
+files: ssl_key_creds, ssl_keystore_creds, ssl_truststore_creds
+bên trong nhập password: 123456
